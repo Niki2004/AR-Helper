@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AR-Helper — Prototipo Visual</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f5f5f0;
+  --color-background-tertiary: #eeede8;
+  --color-text-primary: #1a1a1a;
+  --color-text-secondary: #6b6b6b;
+  --color-border-tertiary: rgba(0,0,0,0.12);
+  --color-border-secondary: rgba(0,0,0,0.22);
+  --font-sans: 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Courier New', monospace;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-xl: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background-primary: #1e1e1e;
+    --color-background-secondary: #2a2a2a;
+    --color-background-tertiary: #333333;
+    --color-text-primary: #f0f0f0;
+    --color-text-secondary: #a0a0a0;
+    --color-border-tertiary: rgba(255,255,255,0.1);
+    --color-border-secondary: rgba(255,255,255,0.2);
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-background-tertiary);
+  color: var(--color-text-primary);
+  padding: 24px;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin-bottom: 24px;
+}
+
+.app-wrapper {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.phone {
+  width: 260px;
+  min-width: 260px;
+  background: var(--color-background-primary);
+  border-radius: 28px;
+  border: 1.5px solid var(--color-border-secondary);
+  overflow: hidden;
+}
+
+.phone-bar {
+  height: 28px;
+  background: #1a1a2e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+}
+
+.screen { display: none; flex-direction: column; }
+.screen.active { display: flex; }
+
+.nav-btn {
+  background: var(--color-background-secondary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-md);
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+}
+.nav-btn:hover { background: var(--color-background-tertiary); }
+.nav-btn.primary { background: #3a2e7a; color: #fff; border-color: transparent; }
+.nav-btn.primary:hover { background: #4d3fa3; }
+
+.right-panel { flex: 1; min-width: 280px; }
+
+.tab-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.tab {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+  border: 0.5px solid var(--color-border-tertiary);
+  color: var(--color-text-secondary);
+  background: transparent;
+  font-family: var(--font-sans);
+}
+.tab.active { background: #3a2e7a; color: #fff; border-color: transparent; }
+
+.info-card {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.info-card h3 { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; }
+.info-card p { font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; }
+
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+.badge-purple { background: #EEEDFE; color: #3C3489; }
+.badge-teal { background: #E1F5EE; color: #0F6E56; }
+.badge-amber { background: #FAEEDA; color: #854F0B; }
+.badge-red { background: #FCEBEB; color: #A32D2D; }
+
+.req-list { list-style: none; }
+.req-list li {
+  font-size: 12px;
+  padding: 5px 0;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  color: var(--color-text-secondary);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.req-list li:last-child { border: none; }
+.req-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--color-background-secondary);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--color-text-primary);
+  min-width: 52px;
+}
+
+.screen-dots { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+.screen-label { text-align: center; font-size: 10px; color: var(--color-text-secondary); margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<h1>AR-Helper — Prototipo Visual</h1>
+<p class="subtitle">Aplicación de Realidad Aumentada para Soporte Técnico Educativo · Universidad Fidélitas</p>
+
+<div class="app-wrapper">
+
+  <div>
+    <div style="font-size: 12px; color: var(--color-text-secondary); text-align: center; margin-bottom: 8px;">Prototipo interactivo</div>
+    <div class="phone">
+      <div class="phone-bar"><div class="phone-dot"></div></div>
+
+      <!-- LOGIN -->
+      <div class="screen active" id="s-login" style="padding: 28px 20px 20px;">
+        <div style="text-align:center; margin-bottom: 24px;">
+          <div style="width:52px;height:52px;border-radius:14px;background:#1a1a2e;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="12" fill="#534AB7" opacity="0.3"/><path d="M8 18 Q14 10 20 18" stroke="#AFA9EC" stroke-width="1.5" fill="none"/><circle cx="14" cy="11" r="3" fill="#AFA9EC"/></svg>
+          </div>
+          <div style="font-size:16px;font-weight:500;color:var(--color-text-primary);">AR-Helper</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px;">Soporte técnico educativo</div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;">Correo institucional</div>
+          <div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 10px;font-size:12px;color:var(--color-text-secondary);">estudiante@School.ac.cr</div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;">Contraseña</div>
+          <div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 10px;font-size:12px;color:var(--color-text-secondary);">••••••••</div>
+        </div>
+        <button class="nav-btn primary" style="width:100%;margin-bottom:8px;" onclick="showScreen('s-home')">Iniciar sesión →</button>
+        <div style="text-align:center;font-size:11px;color:#534AB7;cursor:pointer;">¿Olvidaste tu contraseña?</div>
+      </div>
+
+      <!-- HOME -->
+      <div class="screen" id="s-home" style="padding: 16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <div>
+            <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);">Bienvenido, Carlos</div>
+            <div style="font-size:11px;color:var(--color-text-secondary);">Estudiante · Grupo 3</div>
+          </div>
+          <div style="width:30px;height:30px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:#3C3489;">C</div>
+        </div>
+        <div style="background:#1a1a2e;border-radius:10px;padding:12px;margin-bottom:14px;">
+          <div style="font-size:10px;color:#AFA9EC;margin-bottom:4px;">Progreso general</div>
+          <div style="font-size:20px;font-weight:500;color:#fff;margin-bottom:8px;">68%</div>
+          <div style="background:rgba(255,255,255,0.1);border-radius:999px;height:4px;"><div style="width:68%;background:#7F77DD;height:4px;border-radius:999px;"></div></div>
+        </div>
+        <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;">Módulos disponibles</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;cursor:pointer;" onclick="showScreen('s-ar')">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);">Arquitectura de PC</div>
+                <div style="font-size:10px;color:var(--color-text-secondary);margin-top:2px;">6 pasos · 3D interactivo</div>
+              </div>
+              <span class="badge badge-teal">Activo</span>
+            </div>
+          </div>
+          <div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);">Redes y cableado</div>
+                <div style="font-size:10px;color:var(--color-text-secondary);margin-top:2px;">4 pasos · Marcadores AR</div>
+              </div>
+              <span class="badge badge-amber">Próximo</span>
+            </div>
+          </div>
+          <div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);">Mantenimiento preventivo</div>
+                <div style="font-size:10px;color:var(--color-text-secondary);margin-top:2px;">8 pasos · Video + 3D</div>
+              </div>
+              <span class="badge badge-red">Bloqueado</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:12px;">
+          <button class="nav-btn" style="flex:1;font-size:11px;" onclick="showScreen('s-login')">← Salir</button>
+          <button class="nav-btn primary" style="flex:1;font-size:11px;" onclick="showScreen('s-ar')">Ver AR</button>
+        </div>
+      </div>
+
+      <!-- AR VIEW -->
+      <div class="screen" id="s-ar" style="padding:0;">
+        <div style="background:#0d1117;min-height:140px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+          <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%, rgba(83,74,183,0.25) 0%, transparent 70%);"></div>
+          <svg width="110" height="90" viewBox="0 0 110 90" fill="none" style="position:relative;z-index:1;">
+            <rect x="20" y="30" width="70" height="45" rx="3" fill="#1e1e3a" stroke="#534AB7" stroke-width="0.8"/>
+            <rect x="28" y="38" width="20" height="14" rx="2" fill="#2a2a4a" stroke="#7F77DD" stroke-width="0.5"/>
+            <rect x="55" y="38" width="28" height="14" rx="2" fill="#2a2a4a" stroke="#7F77DD" stroke-width="0.5"/>
+            <rect x="28" y="58" width="10" height="10" rx="1" fill="#534AB7" opacity="0.8"/>
+            <rect x="42" y="58" width="10" height="10" rx="1" fill="#534AB7" opacity="0.6"/>
+            <rect x="56" y="58" width="10" height="10" rx="1" fill="#534AB7" opacity="0.4"/>
+            <rect x="70" y="58" width="10" height="10" rx="1" fill="#534AB7" opacity="0.2"/>
+            <line x1="8" y1="20" x2="22" y2="32" stroke="#7F77DD" stroke-width="0.5" stroke-dasharray="2 2"/>
+            <line x1="102" y1="20" x2="88" y2="32" stroke="#7F77DD" stroke-width="0.5" stroke-dasharray="2 2"/>
+            <line x1="8" y1="78" x2="22" y2="73" stroke="#7F77DD" stroke-width="0.5" stroke-dasharray="2 2"/>
+            <line x1="102" y1="78" x2="88" y2="73" stroke="#7F77DD" stroke-width="0.5" stroke-dasharray="2 2"/>
+            <rect x="2" y="15" width="10" height="10" rx="1" stroke="#534AB7" stroke-width="0.5" fill="none"/>
+            <rect x="98" y="15" width="10" height="10" rx="1" stroke="#534AB7" stroke-width="0.5" fill="none"/>
+            <rect x="2" y="73" width="10" height="10" rx="1" stroke="#534AB7" stroke-width="0.5" fill="none"/>
+            <rect x="98" y="73" width="10" height="10" rx="1" stroke="#534AB7" stroke-width="0.5" fill="none"/>
+            <circle cx="38" cy="22" r="5" fill="none" stroke="#5DCAA5" stroke-width="0.8"/>
+            <line x1="38" y1="27" x2="38" y2="33" stroke="#5DCAA5" stroke-width="0.5" stroke-dasharray="2 2"/>
+            <text x="46" y="26" fill="#5DCAA5" font-size="6" font-family="monospace">CPU</text>
+          </svg>
+          <div style="position:absolute;top:8px;right:10px;background:rgba(95,74,183,0.6);border-radius:4px;padding:3px 7px;font-size:9px;color:#fff;">Modo AR activo</div>
+          <div style="position:absolute;bottom:8px;left:10px;background:rgba(0,0,0,0.5);border-radius:4px;padding:3px 7px;font-size:9px;color:#9FE1CB;">Superficie detectada</div>
+        </div>
+        <div style="padding:12px;">
+          <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px;">Paso 2 de 6 — Identificar CPU</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:10px;line-height:1.5;">Localiza el procesador en la placa base. Toca el componente para ver información detallada.</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px;">
+            <div style="flex:1;background:var(--color-background-secondary);border-radius:6px;padding:6px 8px;text-align:center;">
+              <div style="font-size:9px;color:var(--color-text-secondary);">Tiempo</div>
+              <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);">1:24</div>
+            </div>
+            <div style="flex:1;background:var(--color-background-secondary);border-radius:6px;padding:6px 8px;text-align:center;">
+              <div style="font-size:9px;color:var(--color-text-secondary);">Carga</div>
+              <div style="font-size:13px;font-weight:500;color:#0F6E56;">2.8s</div>
+            </div>
+            <div style="flex:1;background:var(--color-background-secondary);border-radius:6px;padding:6px 8px;text-align:center;">
+              <div style="font-size:9px;color:var(--color-text-secondary);">Precisión</div>
+              <div style="font-size:13px;font-weight:500;color:#3C3489;">100%</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="nav-btn" style="flex:1;font-size:11px;" onclick="showScreen('s-home')">← Atrás</button>
+            <button class="nav-btn primary" style="flex:1;font-size:11px;" onclick="showScreen('s-eval')">Evaluar →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- EVALUATION -->
+      <div class="screen" id="s-eval" style="padding:16px;">
+        <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px;">Evaluación — Módulo 1</div>
+        <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:14px;">Arquitectura de PC</div>
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;margin-bottom:12px;">
+          <div style="font-size:12px;color:var(--color-text-primary);margin-bottom:10px;line-height:1.5;">¿Cuál componente actúa como el cerebro principal de la computadora?</div>
+          <div style="display:flex;flex-direction:column;gap:6px;" id="opts">
+            <div style="padding:8px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:11px;cursor:pointer;color:var(--color-text-secondary);" onclick="selectOpt(this)">A) Tarjeta gráfica (GPU)</div>
+            <div style="padding:8px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:11px;cursor:pointer;color:var(--color-text-secondary);" onclick="selectOpt(this)">B) Procesador (CPU)</div>
+            <div style="padding:8px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:11px;cursor:pointer;color:var(--color-text-secondary);" onclick="selectOpt(this)">C) Memoria RAM</div>
+            <div style="padding:8px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:11px;cursor:pointer;color:var(--color-text-secondary);" onclick="selectOpt(this)">D) Disco duro</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:4px;margin-bottom:12px;">
+          <div style="flex:1;height:3px;border-radius:2px;background:#534AB7;"></div>
+          <div style="flex:1;height:3px;border-radius:2px;background:var(--color-border-tertiary);"></div>
+          <div style="flex:1;height:3px;border-radius:2px;background:var(--color-border-tertiary);"></div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="nav-btn" style="flex:1;font-size:11px;" onclick="showScreen('s-ar')">← Atrás</button>
+          <button class="nav-btn primary" style="flex:1;font-size:11px;" onclick="showScreen('s-report')">Confirmar →</button>
+        </div>
+      </div>
+
+      <!-- REPORT -->
+      <div class="screen" id="s-report" style="padding:16px;">
+        <div style="text-align:center;padding:16px 0 12px;">
+          <div style="width:44px;height:44px;border-radius:50%;background:#E1F5EE;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M5 11l4 4 8-8" stroke="#0F6E56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);">Módulo completado</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:3px;">Progreso guardado automáticamente</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+          <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;text-align:center;">
+            <div style="font-size:10px;color:var(--color-text-secondary);">Puntaje</div>
+            <div style="font-size:20px;font-weight:500;color:#3C3489;">90%</div>
+          </div>
+          <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;text-align:center;">
+            <div style="font-size:10px;color:var(--color-text-secondary);">Tiempo</div>
+            <div style="font-size:20px;font-weight:500;color:#3C3489;">4:32</div>
+          </div>
+          <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;text-align:center;">
+            <div style="font-size:10px;color:var(--color-text-secondary);">Correctas</div>
+            <div style="font-size:20px;font-weight:500;color:#0F6E56;">9/10</div>
+          </div>
+          <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;text-align:center;">
+            <div style="font-size:10px;color:var(--color-text-secondary);">Módulos</div>
+            <div style="font-size:20px;font-weight:500;color:var(--color-text-primary);">1/3</div>
+          </div>
+        </div>
+        <button class="nav-btn primary" style="width:100%;" onclick="showScreen('s-home')">Volver al inicio →</button>
+      </div>
+
+    </div>
+
+    <div class="screen-dots">
+      <div style="width:6px;height:6px;border-radius:50%;background:#534AB7;" id="dot-0"></div>
+      <div style="width:6px;height:6px;border-radius:50%;background:var(--color-border-tertiary);" id="dot-1"></div>
+      <div style="width:6px;height:6px;border-radius:50%;background:var(--color-border-tertiary);" id="dot-2"></div>
+      <div style="width:6px;height:6px;border-radius:50%;background:var(--color-border-tertiary);" id="dot-3"></div>
+      <div style="width:6px;height:6px;border-radius:50%;background:var(--color-border-tertiary);" id="dot-4"></div>
+    </div>
+    <div class="screen-label" id="screen-label">Login</div>
+  </div>
+
+  <div class="right-panel">
+    <div class="tab-bar">
+      <button class="tab active" onclick="showTab('t-overview', this)">Resumen</button>
+      <button class="tab" onclick="showTab('t-rf', this)">Req. funcionales</button>
+      <button class="tab" onclick="showTab('t-rnf', this)">Req. no funcionales</button>
+      <button class="tab" onclick="showTab('t-arch', this)">Arquitectura</button>
+    </div>
+
+    <div id="t-overview">
+      <div class="info-card">
+        <h3>Proyecto AR-Helper</h3>
+        <p>Aplicación móvil de Realidad Aumentada para soporte técnico educativo. Desarrollada en Unity + ARCore para Android 10+.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;">
+          <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:2px;">Req. funcionales</div>
+          <div style="font-size:22px;font-weight:500;color:var(--color-text-primary);">25</div>
+        </div>
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;">
+          <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:2px;">Req. no funcionales</div>
+          <div style="font-size:22px;font-weight:500;color:var(--color-text-primary);">18</div>
+        </div>
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;">
+          <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:2px;">Sprints planificados</div>
+          <div style="font-size:22px;font-weight:500;color:var(--color-text-primary);">4</div>
+        </div>
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;">
+          <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:2px;">Retos técnicos</div>
+          <div style="font-size:22px;font-weight:500;color:var(--color-text-primary);">6</div>
+        </div>
+      </div>
+      <div class="info-card">
+        <h3 style="margin-bottom:8px;">Roles Scrum</h3>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;align-items:center;gap:8px;"><div style="width:8px;height:8px;border-radius:50%;background:#534AB7;flex-shrink:0;"></div><span style="font-size:12px;color:var(--color-text-secondary);"><strong style="color:var(--color-text-primary);font-weight:500;">Product Owner</strong> — Define y prioriza requerimientos</span></div>
+          <div style="display:flex;align-items:center;gap:8px;"><div style="width:8px;height:8px;border-radius:50%;background:#1D9E75;flex-shrink:0;"></div><span style="font-size:12px;color:var(--color-text-secondary);"><strong style="color:var(--color-text-primary);font-weight:500;">Scrum Master</strong> — Facilita y elimina obstáculos</span></div>
+          <div style="display:flex;align-items:center;gap:8px;"><div style="width:8px;height:8px;border-radius:50%;background:#D85A30;flex-shrink:0;"></div><span style="font-size:12px;color:var(--color-text-secondary);"><strong style="color:var(--color-text-primary);font-weight:500;">Dev Team</strong> — Desarrolladores 3D y RA</span></div>
+          <div style="display:flex;align-items:center;gap:8px;"><div style="width:8px;height:8px;border-radius:50%;background:#BA7517;flex-shrink:0;"></div><span style="font-size:12px;color:var(--color-text-secondary);"><strong style="color:var(--color-text-primary);font-weight:500;">Usuarios</strong> — Estudiantes y docentes</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="t-rf" style="display:none;">
+      <div class="info-card">
+        <h3 style="margin-bottom:8px;">Requerimientos funcionales <span class="badge badge-purple">25 total</span></h3>
+        <ul class="req-list">
+          <li><span class="req-code">RF-01</span> Registro de usuarios (Estudiante/Docente/Admin)</li>
+          <li><span class="req-code">RF-02</span> Inicio de sesión por credenciales y rol</li>
+          <li><span class="req-code">RF-06</span> Escaneo del entorno con cámara</li>
+          <li><span class="req-code">RF-07</span> Reconocimiento de marcadores visuales</li>
+          <li><span class="req-code">RF-08</span> Visualización de modelos 3D en entorno real</li>
+          <li><span class="req-code">RF-09</span> Instrucciones técnicas secuenciales</li>
+          <li><span class="req-code">RF-10</span> Interacción táctil con objetos virtuales</li>
+          <li><span class="req-code">RF-12</span> Evaluaciones interactivas por módulo</li>
+          <li><span class="req-code">RF-13</span> Registro de progreso del estudiante</li>
+          <li><span class="req-code">RF-21</span> Generación de reportes académicos</li>
+          <li><span class="req-code">RF-22</span> Historial de actividades</li>
+          <li><span class="req-code">RF-23</span> Notificaciones de nuevos módulos</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="t-rnf" style="display:none;">
+      <div class="info-card">
+        <h3 style="margin-bottom:8px;">Requerimientos no funcionales <span class="badge badge-teal">18 total</span></h3>
+        <ul class="req-list">
+          <li><span class="req-code">RNF-01</span> Interfaz intuitiva sin capacitación previa</li>
+          <li><span class="req-code">RNF-02</span> Carga de modelos 3D en ≤ 3 segundos</li>
+          <li><span class="req-code">RNF-03</span> Compatible con Android 10 o superior</li>
+          <li><span class="req-code">RNF-04</span> Autenticación segura y cifrado de datos</li>
+          <li><span class="req-code">RNF-05</span> Disponibilidad mínima del 95%</li>
+          <li><span class="req-code">RNF-06</span> Escalable sin afectar rendimiento</li>
+          <li><span class="req-code">RNF-09</span> Estabilidad 100% en funciones de RA</li>
+          <li><span class="req-code">RNF-10</span> Integración con plataformas externas (LMS)</li>
+          <li><span class="req-code">RNF-13</span> Respuesta a acciones en &lt; 2 segundos</li>
+          <li><span class="req-code">RNF-15</span> Actualizaciones sin reinstalar la app</li>
+          <li><span class="req-code">RNF-17</span> Soporte multidispositivo y pantallas</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="t-arch" style="display:none;">
+      <div class="info-card" style="margin-bottom:8px;">
+        <h3 style="margin-bottom:10px;">Arquitectura por capas</h3>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="background:#EEEDFE;border-radius:var(--border-radius-md);padding:10px 12px;">
+            <div style="font-size:11px;font-weight:500;color:#3C3489;margin-bottom:3px;">Capa de presentación</div>
+            <div style="font-size:11px;color:#534AB7;">App móvil Android/iOS — Interfaz interactiva AR</div>
+          </div>
+          <div style="text-align:center;color:var(--color-border-secondary);font-size:14px;">↕</div>
+          <div style="background:#E1F5EE;border-radius:var(--border-radius-md);padding:10px 12px;">
+            <div style="font-size:11px;font-weight:500;color:#0F6E56;margin-bottom:3px;">Capa lógica</div>
+            <div style="font-size:11px;color:#1D9E75;">Unity + ARCore/ARKit · Gestión educativa · Evaluación · Modelos 3D</div>
+          </div>
+          <div style="text-align:center;color:var(--color-border-secondary);font-size:14px;">↕</div>
+          <div style="background:#FAEEDA;border-radius:var(--border-radius-md);padding:10px 12px;">
+            <div style="font-size:11px;font-weight:500;color:#854F0B;margin-bottom:3px;">Capa de datos</div>
+            <div style="font-size:11px;color:#BA7517;">Base de datos · Autenticación · Progreso · Nube</div>
+          </div>
+        </div>
+      </div>
+      <div class="info-card">
+        <h3 style="margin-bottom:8px;">Stack tecnológico</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="badge badge-purple">Unity (C#)</span>
+          <span class="badge badge-teal">ARCore</span>
+          <span class="badge badge-teal">ARKit</span>
+          <span class="badge badge-amber">Firebase / Cloud</span>
+          <span class="badge badge-purple">Git / GitHub</span>
+          <span class="badge badge-amber">Jira / Trello</span>
+          <span class="badge" style="background:#E6F1FB;color:#0C447C;">Android 10+</span>
+          <span class="badge" style="background:#E6F1FB;color:#0C447C;">UML / draw.io</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const screens = ['s-login','s-home','s-ar','s-eval','s-report'];
+const labels = ['Login','Inicio','Vista AR','Evaluación','Reporte'];
+
+function showScreen(id) {
+  screens.forEach((s, i) => {
+    const el = document.getElementById(s);
+    const dot = document.getElementById('dot-' + i);
+    if (s === id) {
+      el.classList.add('active');
+      if (dot) dot.style.background = '#534AB7';
+    } else {
+      el.classList.remove('active');
+      if (dot) dot.style.background = 'var(--color-border-tertiary)';
+    }
+  });
+  const idx = screens.indexOf(id);
+  const lbl = document.getElementById('screen-label');
+  if (lbl) lbl.textContent = labels[idx] || '';
+}
+
+function showTab(id, btn) {
+  ['t-overview','t-rf','t-rnf','t-arch'].forEach(t => {
+    document.getElementById(t).style.display = (t === id) ? '' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function selectOpt(el) {
+  document.querySelectorAll('#opts > div').forEach(d => {
+    d.style.border = '0.5px solid var(--color-border-tertiary)';
+    d.style.background = 'transparent';
+    d.style.color = 'var(--color-text-secondary)';
+  });
+  el.style.border = '0.5px solid #534AB7';
+  el.style.background = '#EEEDFE';
+  el.style.color = '#3C3489';
+}
+</script>
+</body>
+</html>
